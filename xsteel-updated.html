@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اكس ستيل - X STEEL</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap');
+:root{--primary:#2563eb;--primary-light:#dbeafe;--secondary:#7c3aed;--secondary-light:#ede9fe;--emerald:#059669;--emerald-light:#d1fae5;--rose:#e11d48;--rose-light:#ffe4e6;--amber:#d97706;--amber-light:#fef3c7;--cyan:#0891b2;--slate-50:#f8fafc;--slate-100:#f1f5f9;--slate-200:#e2e8f0;--slate-300:#cbd5e1;--slate-400:#94a3b8;--slate-500:#64748b;--slate-600:#475569;--slate-700:#334155;--slate-800:#1e293b;--slate-900:#0f172a;--white:#fff;--radius:8px;--radius-md:12px;--radius-lg:16px;--radius-xl:24px;--transition:all .25s cubic-bezier(.4,0,.2,1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:linear-gradient(135deg,#f0f4ff 0%,#faf5ff 50%,#ecfeff 100%);color:var(--slate-800);font-size:14px;line-height:1.6;min-height:100vh}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--slate-300);border-radius:3px}
+
+.top-bar{background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 40%,#172554 100%);color:#fff;padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:fixed;top:0;left:0;right:0;z-index:1000;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.top-bar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#2563eb,#7c3aed,#db2777,#ea580c,#059669)}
+.logo-area{display:flex;align-items:center;gap:12px}
+.logo-box{width:42px;height:42px;background:linear-gradient(135deg,#2563eb,#7c3aed);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#fff;box-shadow:0 4px 15px rgba(37,99,235,.4);letter-spacing:1px}
+.logo-text .name{font-size:22px;font-weight:900;background:linear-gradient(135deg,#60a5fa,#c084fc,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-text .sub{font-size:10px;color:var(--slate-400)}
+.top-left{display:flex;align-items:center;gap:16px}
+.clock-box{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.08);padding:6px 18px;border-radius:25px;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1)}
+.clock-box .time{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:#60a5fa}
+.clock-box .date{font-size:11px;color:var(--slate-400);border-right:1px solid rgba(255,255,255,.15);padding-right:14px}
+.sync-badge{display:flex;align-items:center;gap:6px;font-size:11px;padding:5px 14px;border-radius:20px;border:1px solid;transition:var(--transition)}
+.sync-badge.online{color:#34d399;background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.2)}
+.sync-badge.offline{color:#f87171;background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.2)}
+.sync-badge.saving{color:#fbbf24;background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.2)}
+.sync-badge.local{color:#a78bfa;background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.2)}
+.sync-dot{width:8px;height:8px;border-radius:50%;animation:pulse 2s infinite}
+.sync-badge.online .sync-dot{background:#34d399;box-shadow:0 0 10px rgba(52,211,153,.5)}
+.sync-badge.offline .sync-dot{background:#f87171}
+.sync-badge.saving .sync-dot{background:#fbbf24}
+.sync-badge.local .sync-dot{background:#a78bfa}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.user-btn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);padding:5px 14px 5px 7px;border-radius:25px;cursor:pointer;transition:var(--transition);border:1px solid rgba(255,255,255,.1)}
+.user-btn:hover{background:rgba(255,255,255,.15)}
+.user-avatar{width:30px;height:30px;background:linear-gradient(135deg,#2563eb,#7c3aed);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.user-btn>span{font-size:12px;color:var(--slate-300)}
+
+.nav-bar{background:var(--white);border-bottom:1px solid var(--slate-200);padding:0 28px;height:52px;display:flex;align-items:center;position:fixed;top:60px;left:0;right:0;z-index:999;box-shadow:0 2px 10px rgba(0,0,0,.04);overflow-x:auto}
+.nav-tabs{display:flex;gap:3px;height:100%;align-items:center}
+.nav-tab{display:flex;align-items:center;gap:7px;padding:8px 18px;height:42px;border:none;background:none;color:var(--slate-600);font-family:'Cairo';font-size:13px;font-weight:600;cursor:pointer;border-radius:var(--radius);transition:var(--transition);white-space:nowrap}
+.nav-tab:hover{background:var(--primary-light);color:var(--primary)}
+.nav-tab.active{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.3)}
+.nav-tab svg{width:18px;height:18px;flex-shrink:0}
+
+.main{margin-top:112px;padding:24px 28px;min-height:calc(100vh - 112px)}
+.page{display:none}.page.active{display:block;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-bottom:24px}
+.stat-card{border-radius:var(--radius-lg);padding:22px;position:relative;overflow:hidden;transition:var(--transition);cursor:default;color:#fff}
+.stat-card:hover{transform:translateY(-4px);box-shadow:0 20px 25px -5px rgba(0,0,0,.1)}
+.stat-card.c1{background:linear-gradient(135deg,#1e40af,#3b82f6)}
+.stat-card.c2{background:linear-gradient(135deg,#065f46,#10b981)}
+.stat-card.c3{background:linear-gradient(135deg,#7c2d12,#f97316)}
+.stat-card.c4{background:linear-gradient(135deg,#7e22ce,#a855f7)}
+.stat-card::before{content:'';position:absolute;top:-30px;left:-30px;width:100px;height:100px;background:rgba(255,255,255,.1);border-radius:50%}
+.stat-card .s-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;position:relative;z-index:1}
+.stat-card .s-title{font-size:13px;opacity:.85;font-weight:500}
+.stat-card .s-icon{width:44px;height:44px;background:rgba(255,255,255,.2);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:20px}
+.stat-card .s-val{font-size:28px;font-weight:900;position:relative;z-index:1}
+.stat-card .s-sub{font-size:11px;opacity:.7;position:relative;z-index:1}
+
+.card{background:var(--white);border-radius:var(--radius-lg);box-shadow:0 1px 3px rgba(0,0,0,.1);border:1px solid var(--slate-200);margin-bottom:20px;overflow:hidden}
+.card-head{padding:16px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:2px solid transparent}
+.card-head.blue{border-bottom-color:#3b82f6;background:linear-gradient(to left,#eff6ff,#fff)}
+.card-head.green{border-bottom-color:#10b981;background:linear-gradient(to left,#ecfdf5,#fff)}
+.card-head.purple{border-bottom-color:#8b5cf6;background:linear-gradient(to left,#f5f3ff,#fff)}
+.card-head.rose{border-bottom-color:#f43f5e;background:linear-gradient(to left,#fff1f2,#fff)}
+.card-head.amber{border-bottom-color:#f59e0b;background:linear-gradient(to left,#fffbeb,#fff)}
+.card-head.cyan{border-bottom-color:#06b6d4;background:linear-gradient(to left,#ecfeff,#fff)}
+.card-head h3{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:12px;font-weight:600;color:var(--slate-600)}
+.fg label .req{color:var(--rose);font-weight:800}
+.fc{height:42px;padding:0 14px;border:2px solid var(--slate-200);border-radius:var(--radius);font-family:'Cairo';font-size:13px;color:var(--slate-800);background:var(--white);transition:var(--transition);outline:none}
+.fc:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(37,99,235,.1)}
+.fc.ro{background:var(--slate-50);color:var(--slate-600)}
+textarea.fc{height:auto;min-height:70px;padding:10px 14px;resize:vertical}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 22px;border:none;border-radius:var(--radius);font-family:'Cairo';font-size:13px;font-weight:600;cursor:pointer;transition:var(--transition);white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-blue{background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,.3)}
+.btn-green{background:linear-gradient(135deg,#059669,#10b981);color:#fff;box-shadow:0 4px 12px rgba(5,150,105,.3)}
+.btn-red{background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff}
+.btn-purple{background:linear-gradient(135deg,#7c3aed,#8b5cf6);color:#fff}
+.btn-amber{background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff}
+.btn-outline{background:var(--white);color:var(--slate-600);border:2px solid var(--slate-200)}
+.btn-outline:hover{background:var(--slate-50)}
+.btn-sm{padding:5px 12px;font-size:12px;height:30px;border-radius:6px}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+
+.tw{overflow-x:auto;border-radius:var(--radius-md);border:1px solid var(--slate-200)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead.th-blue{background:linear-gradient(135deg,#1e40af,#3b82f6)}
+thead.th-green{background:linear-gradient(135deg,#065f46,#10b981)}
+thead.th-purple{background:linear-gradient(135deg,#5b21b6,#8b5cf6)}
+thead.th-rose{background:linear-gradient(135deg,#9f1239,#f43f5e)}
+thead.th-amber{background:linear-gradient(135deg,#92400e,#f59e0b)}
+thead.th-cyan{background:linear-gradient(135deg,#155e75,#06b6d4)}
+thead th{padding:11px 14px;text-align:right;font-weight:600;font-size:12px;white-space:nowrap;color:#fff}
+tbody tr{border-bottom:1px solid var(--slate-100);transition:var(--transition)}
+tbody tr:nth-child(odd){background:var(--white)}
+tbody tr:nth-child(even){background:linear-gradient(to left,#f8fafc,#fefce8 30%,#f0fdf4 60%,#eff6ff)}
+tbody tr:hover{background:linear-gradient(to left,#dbeafe,#e0e7ff)!important}
+tbody td{padding:10px 14px;white-space:nowrap}
+td:first-child{font-weight:700;color:var(--primary)}
+tfoot td{padding:10px 14px;font-weight:700;background:linear-gradient(to left,var(--slate-100),var(--slate-50))}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700}
+.b-green{background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#065f46;border:1px solid #a7f3d0}
+.b-red{background:linear-gradient(135deg,#ffe4e6,#fecdd3);color:#9f1239;border:1px solid #fecdd3}
+.b-amber{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;border:1px solid #fde68a}
+.b-blue{background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#1e40af;border:1px solid #bfdbfe}
+.b-purple{background:linear-gradient(135deg,#ede9fe,#ddd6fe);color:#5b21b6;border:1px solid #ddd6fe}
+.badge .dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.b-green .dot{background:#059669}.b-red .dot{background:#e11d48}.b-amber .dot{background:#d97706}
+
+.modal-bg{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,.6);z-index:2000;backdrop-filter:blur(6px)}
+.modal-bg.show{display:flex;align-items:center;justify-content:center}
+.modal{background:var(--white);border-radius:var(--radius-xl);box-shadow:0 20px 25px -5px rgba(0,0,0,.1);width:95%;max-height:92vh;overflow-y:auto;animation:mSlide .3s}
+.modal.w6{max-width:600px}.modal.w7{max-width:750px}.modal.w10{max-width:1050px}
+.modal-h{padding:18px 24px;border-bottom:2px solid var(--slate-100);display:flex;justify-content:space-between;align-items:center}
+.modal-h.mh-blue{background:linear-gradient(to left,#eff6ff,#fff);border-bottom-color:#bfdbfe}
+.modal-h.mh-green{background:linear-gradient(to left,#ecfdf5,#fff);border-bottom-color:#a7f3d0}
+.modal-h.mh-purple{background:linear-gradient(to left,#f5f3ff,#fff);border-bottom-color:#ddd6fe}
+.modal-h h3{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.modal-x{width:34px;height:34px;border:none;background:var(--slate-100);font-size:18px;cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--slate-500)}
+.modal-x:hover{background:var(--rose-light);color:var(--rose)}
+.modal-b{padding:22px}
+.modal-f{padding:14px 24px;border-top:2px solid var(--slate-100);display:flex;justify-content:flex-end;gap:8px;background:var(--slate-50)}
+@keyframes mSlide{from{transform:translateY(20px) scale(.98);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+
+.inv-sec{border:2px solid var(--slate-200);border-radius:var(--radius-md);margin-bottom:16px;overflow:hidden}
+.inv-sec-t{padding:10px 16px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--slate-200)}
+.inv-sec-t.ist-blue{background:linear-gradient(to left,#eff6ff,#dbeafe);color:var(--primary)}
+.inv-sec-t.ist-green{background:linear-gradient(to left,#ecfdf5,#d1fae5);color:var(--emerald)}
+.inv-sec-t.ist-purple{background:linear-gradient(to left,#f5f3ff,#ede9fe);color:var(--secondary)}
+.inv-sec-t.ist-amber{background:linear-gradient(to left,#fffbeb,#fef3c7);color:var(--amber)}
+.inv-sec-b{padding:16px}
+.grand-box{padding:18px 24px;border-radius:var(--radius-md);display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:#fff}
+.grand-box.gb-blue{background:linear-gradient(135deg,#1e40af,#3b82f6)}
+.grand-box.gb-green{background:linear-gradient(135deg,#065f46,#10b981)}
+.grand-box .gb-label{font-size:12px;opacity:.85}.grand-box .gb-val{font-size:30px;font-weight:900}
+
+.code-display{background:linear-gradient(135deg,#0f172a,#1e293b);border:2px solid var(--slate-600);border-radius:var(--radius);padding:12px 20px;text-align:center;font-family:'Courier New',monospace;font-size:20px;font-weight:700;color:#60a5fa;letter-spacing:3px}
+
+.stabs{display:flex;gap:4px;padding:6px;background:var(--slate-100);border-radius:var(--radius-md);margin-bottom:18px}
+.stab{flex:1;padding:9px 14px;border:none;background:none;font-family:'Cairo';font-size:12px;font-weight:600;cursor:pointer;border-radius:var(--radius);transition:var(--transition);color:var(--slate-500);text-align:center}
+.stab.active{background:var(--white);color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.scontent{display:none}.scontent.active{display:block}
+
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.sum-box{padding:16px 20px;border-radius:var(--radius-md);text-align:center;color:#fff;overflow:hidden}
+.sum-box .sl{font-size:11px;opacity:.9;margin-bottom:4px}.sum-box .sv{font-size:22px;font-weight:900}
+.sb-blue{background:linear-gradient(135deg,#1e40af,#3b82f6)}.sb-green{background:linear-gradient(135deg,#065f46,#10b981)}.sb-red{background:linear-gradient(135deg,#9f1239,#f43f5e)}.sb-purple{background:linear-gradient(135deg,#5b21b6,#8b5cf6)}
+
+.amt{font-weight:700;font-variant-numeric:tabular-nums}
+.amt-blue{color:#2563eb}.amt-green{color:#059669}.amt-red{color:#dc2626}.amt-purple{color:#7c3aed}
+.amt-big{font-size:16px}
+
+.toast-c{position:fixed;bottom:24px;left:24px;z-index:3000;display:flex;flex-direction:column;gap:8px}
+.toast{padding:14px 22px;border-radius:var(--radius-md);display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;min-width:300px;animation:tIn .3s;box-shadow:0 10px 15px -3px rgba(0,0,0,.1)}
+.toast.t-ok{background:linear-gradient(135deg,#065f46,#10b981);color:#fff}
+.toast.t-err{background:linear-gradient(135deg,#9f1239,#f43f5e);color:#fff}
+.toast.t-info{background:linear-gradient(135deg,#1e40af,#3b82f6);color:#fff}
+@keyframes tIn{from{transform:translateX(-100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+.empty{text-align:center;padding:40px 20px;color:var(--slate-400)}.empty h4{color:var(--slate-500)}
+
+.loading-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:linear-gradient(135deg,#0f172a,#1e1b4b);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;transition:opacity .5s}
+.loading-overlay.hide{opacity:0;pointer-events:none}
+.loading-spinner{width:50px;height:50px;border:4px solid rgba(255,255,255,.2);border-top-color:#60a5fa;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:18px;font-weight:700;margin-bottom:8px}
+.loading-sub{font-size:12px;color:var(--slate-400);margin-bottom:20px}
+.loading-status{font-size:13px;color:#60a5fa;padding:8px 20px;background:rgba(96,165,250,.1);border-radius:20px;border:1px solid rgba(96,165,250,.2)}
+
+/* ===== نظام التسديد اليدوي + علامة الصح ===== */
+.paid-row{background:linear-gradient(to left,#ecfdf5,#d1fae5)!important}
+.paid-check{color:#059669;font-size:16px;margin-right:6px;animation:popCheck .4s ease}
+@keyframes popCheck{0%{transform:scale(0) rotate(-180deg);opacity:0}50%{transform:scale(1.3) rotate(10deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+.badge-paid{background:linear-gradient(135deg,#10b981,#059669)!important;color:#fff!important;border:none!important;box-shadow:0 2px 10px rgba(16,185,129,0.4);padding:5px 14px!important}
+.pay-methods{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+.pay-method{padding:16px;border-radius:12px;border:2px solid var(--slate-200);background:#fff;cursor:pointer;text-align:right;transition:all .25s}
+.pay-method:hover{border-color:var(--primary);transform:translateY(-2px)}
+.pay-method.active{border-color:#059669;background:linear-gradient(135deg,#ecfdf5,#d1fae5);box-shadow:0 4px 12px rgba(16,185,129,0.2)}
+.pay-method .pm-icon{font-size:24px;margin-bottom:6px}
+.pay-method .pm-title{font-weight:700;font-size:14px;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.pay-method .pm-desc{font-size:11px;color:var(--slate-500)}
+.pay-method.active .pm-title::after{content:'✓';color:#059669;margin-right:auto;font-size:18px}
+.toast2{padding:18px 22px;border-radius:14px;color:#fff;display:flex;align-items:center;gap:14px;min-width:350px;box-shadow:0 15px 35px rgba(0,0,0,.25);animation:toast2In .5s cubic-bezier(.4,0,.2,1);margin-top:10px}
+.toast2.pay{background:linear-gradient(135deg,#065f46,#10b981)}
+.toast2 .t2-icon{width:48px;height:48px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px}
+.toast2 .t2-text{flex:1}
+.toast2 .t2-title{font-weight:800;font-size:15px;margin-bottom:2px}
+.toast2 .t2-body{font-size:12px;opacity:.9}
+@keyframes toast2In{from{transform:translateX(-100%) scale(.8);opacity:0}to{transform:translateX(0) scale(1);opacity:1}}
+
+@media print{.top-bar,.nav-bar{display:none!important}.main{margin-top:0;padding:10px}body{background:#fff}}
+@media(max-width:768px){.dash-grid{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}.main{padding:16px}.top-bar{padding:0 12px}.pay-methods{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadOv">
+<div class="loading-spinner"></div>
+<div class="loading-text">X STEEL</div>
+<div class="loading-sub">نظام إدارة المبيعات والمخزون</div>
+<div class="loading-status" id="loadStatus">جاري الاتصال بالسيرفر...</div>
+</div>
+
+<div class="top-bar">
+<div class="logo-area"><div class="logo-box">XS</div><div class="logo-text"><div class="name">X STEEL</div><div class="sub">نظام إدارة المبيعات والمخزون</div></div></div>
+<div class="top-left">
+<div class="sync-badge local" id="syncB"><div class="sync-dot"></div><span id="syncT">جاري الاتصال</span></div>
+<div class="clock-box"><div class="date" id="cDate"></div><div class="time" id="cTime"></div></div>
+<div class="user-btn" onclick="togUser()"><div class="user-avatar" id="uAv">1</div><span id="uNm">مستخدم 1</span></div>
+</div>
+</div>
+
+<nav class="nav-bar"><div class="nav-tabs">
+<button class="nav-tab active" onclick="go('dash',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>الرئيسية</button>
+<button class="nav-tab" onclick="go('sinv',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>فواتير المبيعات</button>
+<button class="nav-tab" onclick="go('pinv',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>فواتير الشراء</button>
+<button class="nav-tab" onclick="go('items',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>الأصناف</button>
+<button class="nav-tab" onclick="go('coll',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>التحصيل</button>
+<button class="nav-tab" onclick="go('exp',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>المصروفات</button>
+<button class="nav-tab" onclick="go('ppl',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>العملاء</button>
+<button class="nav-tab" onclick="go('rpt',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>التقارير</button>
+</div></nav>
+
+<div class="toast-c" id="toastC"></div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div class="page active" id="p-dash">
+<div class="dash-grid">
+<div class="stat-card c1"><div class="s-top"><div><div class="s-title">إجمالي المبيعات</div></div><div class="s-icon">📊</div></div><div class="s-val" id="dS">0.00</div><div class="s-sub">جنيه</div></div>
+<div class="stat-card c2"><div class="s-top"><div><div class="s-title">إجمالي المشتريات</div></div><div class="s-icon">🛒</div></div><div class="s-val" id="dP">0.00</div><div class="s-sub">جنيه</div></div>
+<div class="stat-card c3"><div class="s-top"><div><div class="s-title">إجمالي التحصيل</div></div><div class="s-icon">💰</div></div><div class="s-val" id="dC">0.00</div><div class="s-sub">جنيه</div></div>
+<div class="stat-card c4"><div class="s-top"><div><div class="s-title">صافي الأرباح</div></div><div class="s-icon">📈</div></div><div class="s-val" id="dPr">0.00</div><div class="s-sub">جنيه</div></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+<div class="card"><div class="card-head blue"><h3>📋 آخر الفواتير</h3></div><div class="card-body" style="padding:0"><div class="tw"><table><thead class="th-blue"><tr><th>رقم</th><th>العميل</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody id="dST"></tbody></table></div></div></div>
+<div class="card"><div class="card-head green"><h3>📦 المخزون</h3></div><div class="card-body" style="padding:0"><div class="tw"><table><thead class="th-green"><tr><th>الكود</th><th>الصنف</th><th>المتبقي</th><th>الحالة</th></tr></thead><tbody id="dIK"></tbody></table></div></div></div>
+</div></div>
+
+<!-- SALES -->
+<div class="page" id="p-sinv"><div class="card"><div class="card-head blue"><h3>📄 فواتير المبيعات</h3><div class="btn-group"><button class="btn btn-blue" onclick="openSI()">+ فاتورة</button><button class="btn btn-outline" onclick="expCSV('s')">📥 تصدير</button></div></div><div class="card-body" style="padding:0"><div class="tw"><table><thead class="th-blue"><tr><th>رقم</th><th>التاريخ</th><th>العميل</th><th>الأساسي</th><th>خصم</th><th>بعد الخصم</th><th>ق.م</th><th>الشامل</th><th>محصل</th><th>متبقي</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="siT"></tbody></table></div></div></div></div>
+
+<!-- PURCHASE -->
+<div class="page" id="p-pinv"><div class="card"><div class="card-head green"><h3>🛒 فواتير الشراء</h3><button class="btn btn-green" onclick="openPI()">+ فاتورة</button></div><div class="card-body" style="padding:0"><div class="tw"><table><thead class="th-green"><tr><th>رقم</th><th>التاريخ</th><th>المورد</th><th>الأساسي</th><th>خصم</th><th>بعد الخصم</th><th>ق.م</th><th>الشامل</th><th>مدفوع</th><th>متبقي</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="piT"></tbody></table></div></div></div></div>
+
+<!-- ITEMS -->
+<div class="page" id="p-items">
+<div class="stabs"><button class="stab active" onclick="stab('itd',this)">الأصناف</button><button class="stab" onclick="stab('wh',this)">المخازن</button><button class="stab" onclick="stab('stk',this)">المخزون</button></div>
+<div class="scontent active" id="sc-itd"><div class="card"><div class="card-head purple"><h3>📦 الأصناف</h3><button class="btn btn-purple" onclick="openIt()">+ صنف</button></div><div class="card-body" style="padding:0"><div class="tw"><table><thead class="th-purple"><tr><th>الكود</th><th>الصنف</th><th>الفئة</th><th>الوحدة</th><th>إجراءات</th></tr></thead><tbody id="itT"></tbody></table></div></div></div></div>
+<div class="scontent" id="sc-wh"><div class="card"><div class="card-head amber"><h3>🏭 المخازن</h3><button class="btn btn-amber" onclick="openWH()">+ مخزن</button></div><div class="card-body" style="padding:0"><div class="tw"><table><thead class="th-amber"><tr><th>كود</th><th>اسم</th><th>موقع</th><th>إجراءات</th></tr></thead><tbody id="whT"></tbody></table></div></div></div></div>
+<div class="scontent" id="sc-stk"><div class="card"><div class="card-head cyan"><h3>📊 تقرير المخزون</h3></div><div class="card-body" style="padding:0"><div class="tw"><table><thead class="th-cyan"><tr><th>كود</th><th>صنف</th><th>وحدة</th><th>مشتريات</th><th>مبيعات</th><th>متبقي</th><th>حالة</th></tr></thead><tbody id="skT"></tbody></table></div></div></div></div>
+</div>
+
+<!-- COLLECTIONS -->
+<div class="page" id="p-coll">
+<div class="stabs"><button class="stab active" onclick="stab('chi',this)">شيكات واردة</button><button class="stab" onclick="stab('csh',this)">كاش</button><button class="stab" onclick="stab('cho',this)">شيكات صادرة</button><button class="stab" onclick="stab('csm',this)">ملخص</button></div>
+<div class="scontent active" id="sc-chi"><div class="card"><div class="card-head green"><h3>📥 شيكات واردة</h3><button class="btn btn-green" onclick="openCI()">+ شيك</button></div><div class="card-body" style="padding:0"><div class="tw"><table><thead class="th-green"><tr><th>رقم</th><th>عميل</th><th>فاتورة</th><th>مبلغ</th><th>استحقاق</th><th>حالة</th><th>إجراءات</th></tr></thead><tbody id="ciT"></tbody></table></div></div></div></div>
+<div class="scontent" id="sc-csh"><div class="card"><div class="card-head blue"><h3>💵 كاش</h3><button class="btn btn-blue" onclick="openCS()">+ كاش</button></div><div class="card-body" style="padding:0"><div class="tw"><table><thead class="th-blue"><tr><th>رقم</th><th>عميل</th><th>فاتورة</th><th>مبلغ</th><th>تاريخ</th><th>إجراءات</th></tr></thead><tbody id="csT"></tbody></table></div></div></div></div>
+<div class="scontent" id="sc-cho"><div class="card"><div class="card-head rose"><h3>📤 شيكات صادرة</h3><button class="btn btn-red" onclick="openCO()">+ شيك</button></div><div class="card-body" style="padding:0"><div class="tw"><table><thead class="th-rose"><tr><th>رقم</th><th>جهة</th><th>مبلغ</th><th>استحقاق</th><th>حالة</th><th>إجراءات</th></tr></thead><tbody id="coT"></tbody></table></div></div></div></div>
+<div class="scontent" id="sc-csm"><div class="card"><div class="card-head purple"><h3>📊 ملخص</h3></div><div class="card-body"><div class="sum-grid"><div class="sum-box sb-green"><div class="sl">شيكات محصلة</div><div class="sv" id="sm1">0</div></div><div class="sum-box sb-blue"><div class="sl">كاش</div><div class="sv" id="sm2">0</div></div><div class="sum-box sb-red"><div class="sl">شيكات صادرة</div><div class="sv" id="sm3">0</div></div><div class="sum-box sb-purple"><div class="sl">صافي</div><div class="sv" id="sm4">0</div></div></div></div></div></div>
+</div>
+
+<!-- EXPENSES -->
+<div class="page" id="p-exp"><div class="card"><div class="card-head rose"><h3>💸 المصروفات</h3><button class="btn btn-red" onclick="openEX()">+ مصروف</button></div><div class="card-body" style="padding:0"><div class="tw"><table><thead class="th-rose"><tr><th>رقم</th><th>تاريخ</th><th>نوع</th><th>بيان</th><th>مبلغ</th><th>إجراءات</th></tr></thead><tbody id="exT"></tbody></table></div></div></div></div>
+
+<!-- PEOPLE -->
+<div class="page" id="p-ppl">
+<div class="stabs"><button class="stab active" onclick="stab('cl',this)">العملاء</button><button class="stab" onclick="stab('sp',this)">الموردين</button><button class="stab" onclick="stab('cst',this)">كشف حساب العملاء</button><button class="stab" onclick="stab('sst',this)">كشف حساب الموردين</button></div>
+<div class="scontent active" id="sc-cl"><div class="card"><div class="card-head blue"><h3>👥 العملاء</h3><button class="btn btn-blue" onclick="openCL()">+ عميل</button></div><div class="card-body" style="padding:0"><div class="tw"><table><thead class="th-blue"><tr><th>كود</th><th>اسم</th><th>هاتف</th><th>مستحق</th><th>محصل</th><th>متبقي</th><th>حالة</th><th>إجراءات</th></tr></thead><tbody id="clT"></tbody></table></div></div></div></div>
+<div class="scontent" id="sc-sp"><div class="card"><div class="card-head green"><h3>🏭 الموردين</h3><button class="btn btn-green" onclick="openSP()">+ مورد</button></div><div class="card-body" style="padding:0"><div class="tw"><table><thead class="th-green"><tr><th>كود</th><th>اسم</th><th>هاتف</th><th>مستحق</th><th>مدفوع</th><th>متبقي</th><th>حالة</th><th>إجراءات</th></tr></thead><tbody id="spT"></tbody></table></div></div></div></div>
+<div class="scontent" id="sc-cst"><div class="card"><div class="card-head purple"><h3>📋 كشف حساب العملاء</h3><select class="fc" id="stCl" onchange="genSt()" style="width:200px;height:38px"><option value="">اختر عميل</option></select></div><div class="card-body" style="padding:0" id="stBody"><div class="empty" style="padding:30px"><h4>اختر عميل</h4></div></div></div></div>
+<div class="scontent" id="sc-sst"><div class="card"><div class="card-head green"><h3>📋 كشف حساب الموردين</h3><select class="fc" id="stSp" onchange="genSpSt()" style="width:200px;height:38px"><option value="">اختر مورد</option></select></div><div class="card-body" style="padding:0" id="stSpBody"><div class="empty" style="padding:30px"><h4>اختر مورد</h4></div></div></div></div>
+</div>
+
+<!-- REPORTS -->
+<div class="page" id="p-rpt"><div class="card"><div class="card-head amber"><h3>📈 الأرباح</h3></div><div class="card-body" id="rpBody"></div></div></div>
+
+</div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="mSI"><div class="modal w10">
+<div class="modal-h mh-blue"><h3 id="mSIT">➕ فاتورة مبيعات</h3><button class="modal-x" onclick="cm('mSI')">&times;</button></div>
+<div class="modal-b">
+<div class="inv-sec"><div class="inv-sec-t ist-blue">📋 البيانات</div><div class="inv-sec-b"><div class="form-grid" style="grid-template-columns:repeat(3,1fr)">
+<div class="fg"><label>رقم <span class="req">*</span></label><input class="fc" id="sn"></div>
+<div class="fg"><label>تاريخ <span class="req">*</span></label><input type="date" class="fc" id="sd"></div>
+<div class="fg"><label>عميل <span class="req">*</span></label><select class="fc" id="sc"><option value="">اختر</option></select></div>
+</div></div></div>
+<div class="inv-sec"><div class="inv-sec-t ist-green">📦 البنود</div><div class="inv-sec-b">
+<div class="form-grid" style="grid-template-columns:2fr 1fr 1fr 1fr auto;align-items:end">
+<div class="fg"><label>صنف</label><select class="fc" id="sli"><option value="">اختر</option></select></div>
+<div class="fg"><label>كمية</label><input type="number" class="fc" id="slq" min="0" step="0.01" oninput="$('slt').value=((parseFloat(this.value)||0)*(parseFloat($('slp').value)||0)).toFixed(2)"></div>
+<div class="fg"><label>سعر</label><input type="number" class="fc" id="slp" min="0" step="0.01" oninput="$('slt').value=((parseFloat($('slq').value)||0)*(parseFloat(this.value)||0)).toFixed(2)"></div>
+<div class="fg"><label>إجمالي</label><input class="fc ro" id="slt" readonly></div>
+<div class="fg"><label>&nbsp;</label><button class="btn btn-green" onclick="addSL()" style="height:42px">+</button></div>
+</div>
+<div class="tw" style="margin-top:12px"><table><thead class="th-green"><tr><th>#</th><th>صنف</th><th>كمية</th><th>سعر</th><th>إجمالي</th><th></th></tr></thead><tbody id="slT"></tbody>
+<tfoot><tr><td colspan="4" style="text-align:left">إجمالي:</td><td id="slS" class="amt amt-green">0.00</td><td></td></tr></tfoot></table></div>
+</div></div>
+<div class="inv-sec"><div class="inv-sec-t ist-purple">💰 الضرائب</div><div class="inv-sec-b"><div class="form-grid" style="grid-template-columns:repeat(3,1fr)">
+<div class="fg"><label>أساسي</label><input class="fc ro" id="sb" readonly></div>
+<div class="fg"><label>خصم %</label><input type="number" class="fc" id="sdp" value="0" onchange="calcS()"></div>
+<div class="fg"><label>قيمة خصم</label><input class="fc ro" id="sda" readonly></div>
+<div class="fg"><label>بعد الخصم</label><input class="fc ro" id="sad" readonly style="font-weight:700"></div>
+<div class="fg"><label>ق.م %</label><input type="number" class="fc" id="svp" value="14" onchange="calcS()"></div>
+<div class="fg"><label>قيمة ق.م</label><input class="fc ro" id="sva" readonly></div>
+</div><div class="grand-box gb-blue"><div><div class="gb-label">الشامل</div><div class="gb-val" id="sgt">0.00</div></div></div></div></div>
+</div>
+<div class="modal-f"><button class="btn btn-outline" onclick="cm('mSI')">إلغاء</button><button class="btn btn-blue" onclick="saveSI()">💾 حفظ</button></div>
+</div></div>
+
+<div class="modal-bg" id="mPI"><div class="modal w10">
+<div class="modal-h mh-green"><h3 id="mPIT">➕ فاتورة شراء</h3><button class="modal-x" onclick="cm('mPI')">&times;</button></div>
+<div class="modal-b">
+<div class="inv-sec"><div class="inv-sec-t ist-green">📋 البيانات</div><div class="inv-sec-b"><div class="form-grid" style="grid-template-columns:repeat(3,1fr)">
+<div class="fg"><label>رقم <span class="req">*</span></label><input class="fc" id="pn"></div>
+<div class="fg"><label>تاريخ <span class="req">*</span></label><input type="date" class="fc" id="pd"></div>
+<div class="fg"><label>مورد <span class="req">*</span></label><select class="fc" id="ps"><option value="">اختر</option></select></div>
+</div></div></div>
+<div class="inv-sec"><div class="inv-sec-t ist-green">📦 البنود</div><div class="inv-sec-b">
+<div class="form-grid" style="grid-template-columns:2fr 1fr 1fr 1fr auto;align-items:end">
+<div class="fg"><label>صنف</label><select class="fc" id="pli"><option value="">اختر</option></select></div>
+<div class="fg"><label>كمية</label><input type="number" class="fc" id="plq" min="0" step="0.01" oninput="$('plt').value=((parseFloat(this.value)||0)*(parseFloat($('plp').value)||0)).toFixed(2)"></div>
+<div class="fg"><label>سعر</label><input type="number" class="fc" id="plp" min="0" step="0.01" oninput="$('plt').value=((parseFloat($('plq').value)||0)*(parseFloat(this.value)||0)).toFixed(2)"></div>
+<div class="fg"><label>إجمالي</label><input class="fc ro" id="plt" readonly></div>
+<div class="fg"><label>&nbsp;</label><button class="btn btn-green" onclick="addPL()" style="height:42px">+</button></div>
+</div>
+<div class="tw" style="margin-top:12px"><table><thead class="th-green"><tr><th>#</th><th>صنف</th><th>كمية</th><th>سعر</th><th>إجمالي</th><th></th></tr></thead><tbody id="plT"></tbody>
+<tfoot><tr><td colspan="4" style="text-align:left">إجمالي:</td><td id="plS" class="amt amt-green">0.00</td><td></td></tr></tfoot></table></div>
+</div></div>
+<div class="inv-sec"><div class="inv-sec-t ist-amber">💰 الضرائب</div><div class="inv-sec-b"><div class="form-grid" style="grid-template-columns:repeat(3,1fr)">
+<div class="fg"><label>أساسي</label><input class="fc ro" id="pb" readonly></div>
+<div class="fg"><label>خصم %</label><input type="number" class="fc" id="pdp" value="0" onchange="calcP()"></div>
+<div class="fg"><label>قيمة خصم</label><input class="fc ro" id="pda" readonly></div>
+<div class="fg"><label>بعد الخصم</label><input class="fc ro" id="pad" readonly></div>
+<div class="fg"><label>ق.م %</label><input type="number" class="fc" id="pvp" value="14" onchange="calcP()"></div>
+<div class="fg"><label>قيمة ق.م</label><input class="fc ro" id="pva" readonly></div>
+</div><div class="grand-box gb-green"><div><div class="gb-label">الشامل</div><div class="gb-val" id="pgt">0.00</div></div></div></div></div>
+</div>
+<div class="modal-f"><button class="btn btn-outline" onclick="cm('mPI')">إلغاء</button><button class="btn btn-green" onclick="savePI()">💾 حفظ</button></div>
+</div></div>
+
+<div class="modal-bg" id="mIt"><div class="modal w6"><div class="modal-h mh-purple"><h3>➕ صنف</h3><button class="modal-x" onclick="cm('mIt')">&times;</button></div><div class="modal-b"><div class="form-grid" style="grid-template-columns:1fr 1fr"><div class="fg" style="grid-column:span 2"><label>الكود</label><div class="code-display" id="iCd">اختر الفئة</div></div><div class="fg" style="grid-column:span 2"><label>الاسم <span class="req">*</span></label><input class="fc" id="iNm"></div><div class="fg"><label>الفئة <span class="req">*</span></label><select class="fc" id="iCt" onchange="gCd()"><option value="">اختر</option><option value="STL">حديد</option><option value="ALM">ألمنيوم</option><option value="CPR">نحاس</option><option value="PPE">مواسير</option><option value="SHT">ألواح</option><option value="OTH">أخرى</option></select></div><div class="fg"><label>الوحدة <span class="req">*</span></label><select class="fc" id="iUn"><option value="">اختر</option><option>طن</option><option>كيلو</option><option>لفة</option><option>كرتونة</option><option>قطعة</option><option>متر</option></select></div></div></div><div class="modal-f"><button class="btn btn-outline" onclick="cm('mIt')">إلغاء</button><button class="btn btn-purple" onclick="svIt()">💾</button></div></div></div>
+
+<div class="modal-bg" id="mWH"><div class="modal w6"><div class="modal-h"><h3>➕ مخزن</h3><button class="modal-x" onclick="cm('mWH')">&times;</button></div><div class="modal-b"><div class="fg" style="margin-bottom:14px"><label>الاسم <span class="req">*</span></label><input class="fc" id="wNm"></div><div class="fg"><label>الموقع</label><input class="fc" id="wLc"></div></div><div class="modal-f"><button class="btn btn-outline" onclick="cm('mWH')">إلغاء</button><button class="btn btn-amber" onclick="svWH()">💾</button></div></div></div>
+
+<div class="modal-bg" id="mCL"><div class="modal w6"><div class="modal-h mh-blue"><h3>➕ عميل</h3><button class="modal-x" onclick="cm('mCL')">&times;</button></div><div class="modal-b"><div class="form-grid"><div class="fg" style="grid-column:span 2"><label>الاسم <span class="req">*</span></label><input class="fc" id="cNm"></div><div class="fg"><label>الهاتف</label><input class="fc" id="cPh"></div><div class="fg"><label>العنوان</label><input class="fc" id="cAd"></div></div></div><div class="modal-f"><button class="btn btn-outline" onclick="cm('mCL')">إلغاء</button><button class="btn btn-blue" onclick="svCL()">💾</button></div></div></div>
+
+<div class="modal-bg" id="mSP"><div class="modal w6"><div class="modal-h mh-green"><h3>➕ مورد</h3><button class="modal-x" onclick="cm('mSP')">&times;</button></div><div class="modal-b"><div class="form-grid"><div class="fg" style="grid-column:span 2"><label>الاسم <span class="req">*</span></label><input class="fc" id="spN"></div><div class="fg"><label>الهاتف</label><input class="fc" id="spP"></div><div class="fg"><label>العنوان</label><input class="fc" id="spA"></div></div></div><div class="modal-f"><button class="btn btn-outline" onclick="cm('mSP')">إلغاء</button><button class="btn btn-green" onclick="svSP()">💾</button></div></div></div>
+
+<div class="modal-bg" id="mCI"><div class="modal w7"><div class="modal-h mh-green"><h3>📥 شيك وارد</h3><button class="modal-x" onclick="cm('mCI')">&times;</button></div><div class="modal-b"><div class="form-grid"><div class="fg"><label>رقم <span class="req">*</span></label><input class="fc" id="cin"></div><div class="fg"><label>عميل <span class="req">*</span></label><select class="fc" id="cic"><option value="">اختر</option></select></div><div class="fg"><label>ربط بفاتورة</label><select class="fc" id="cii"><option value="">بدون</option></select></div><div class="fg"><label>مبلغ <span class="req">*</span></label><input type="number" class="fc" id="cia" min="0" step="0.01"></div><div class="fg"><label>استحقاق</label><input type="date" class="fc" id="cid"></div><div class="fg"><label>حالة</label><select class="fc" id="cis"><option value="تحت التحصيل">تحت التحصيل</option><option value="تم التحصيل">تم التحصيل</option></select></div></div></div><div class="modal-f"><button class="btn btn-outline" onclick="cm('mCI')">إلغاء</button><button class="btn btn-green" onclick="svCI()">💾</button></div></div></div>
+
+<div class="modal-bg" id="mCS"><div class="modal w7"><div class="modal-h mh-blue"><h3>💵 كاش</h3><button class="modal-x" onclick="cm('mCS')">&times;</button></div><div class="modal-b"><div class="form-grid"><div class="fg"><label>عميل <span class="req">*</span></label><select class="fc" id="csc"><option value="">اختر</option></select></div><div class="fg"><label>ربط بفاتورة</label><select class="fc" id="csi"><option value="">بدون</option></select></div><div class="fg"><label>مبلغ <span class="req">*</span></label><input type="number" class="fc" id="csa" min="0" step="0.01"></div><div class="fg"><label>تاريخ</label><input type="date" class="fc" id="csd"></div></div></div><div class="modal-f"><button class="btn btn-outline" onclick="cm('mCS')">إلغاء</button><button class="btn btn-blue" onclick="svCS()">💾</button></div></div></div>
+
+<div class="modal-bg" id="mCO"><div class="modal w7"><div class="modal-h" style="background:linear-gradient(to left,#fff1f2,#fff)"><h3>📤 شيك صادر</h3><button class="modal-x" onclick="cm('mCO')">&times;</button></div><div class="modal-b"><div class="form-grid"><div class="fg"><label>رقم <span class="req">*</span></label><input class="fc" id="con"></div><div class="fg"><label>جهة <span class="req">*</span></label><input class="fc" id="cot"></div><div class="fg"><label>مبلغ <span class="req">*</span></label><input type="number" class="fc" id="coa" min="0" step="0.01"></div><div class="fg"><label>استحقاق</label><input type="date" class="fc" id="cod"></div><div class="fg"><label>حالة</label><select class="fc" id="cos"><option value="لم يصرف">لم يصرف</option><option value="تم الصرف">تم الصرف</option></select></div></div></div><div class="modal-f"><button class="btn btn-outline" onclick="cm('mCO')">إلغاء</button><button class="btn btn-red" onclick="svCO()">💾</button></div></div></div>
+
+<div class="modal-bg" id="mEX"><div class="modal w6"><div class="modal-h" style="background:linear-gradient(to left,#fff1f2,#fff)"><h3>💸 مصروف</h3><button class="modal-x" onclick="cm('mEX')">&times;</button></div><div class="modal-b"><div class="form-grid"><div class="fg"><label>نوع <span class="req">*</span></label><select class="fc" id="ext"><option value="">اختر</option><option>ض.ق.مضافة</option><option>خصم تحصيل</option><option>مصاريف ضرائب</option><option>مصاريف أخرى</option></select></div><div class="fg"><label>مبلغ <span class="req">*</span></label><input type="number" class="fc" id="exa" min="0" step="0.01"></div><div class="fg"><label>تاريخ</label><input type="date" class="fc" id="exd"></div><div class="fg"><label>بيان</label><input class="fc" id="exs"></div></div></div><div class="modal-f"><button class="btn btn-outline" onclick="cm('mEX')">إلغاء</button><button class="btn btn-red" onclick="svEX()">💾</button></div></div></div>
+
+<!-- موديال التسديد اليدوي الجديد -->
+<div class="modal-bg" id="mPay" onclick="cm('mPay')">
+<div class="modal w7" onclick="event.stopPropagation()">
+<div class="modal-h mh-green">
+<h3>💰 تسديد الفاتورة <span id="payInvNo" style="color:var(--primary)"></span></h3>
+<button class="modal-x" onclick="cm('mPay')">&times;</button>
+</div>
+<div class="modal-b">
+<div class="form-grid" style="margin-bottom:18px">
+<div class="fg"><label>إجمالي الفاتورة</label><input class="fc ro" id="payTotal" readonly></div>
+<div class="fg"><label>المدفوع سابقاً</label><input class="fc ro" id="payPaid" readonly style="color:var(--emerald)"></div>
+<div class="fg"><label style="color:#dc2626;font-weight:800">المتبقي</label><input class="fc ro" id="payRemain" readonly style="color:#dc2626;font-weight:900;font-size:18px;background:#fff1f2"></div>
+</div>
+<div class="inv-sec">
+<div class="inv-sec-t ist-blue">اختر طريقة التسديد</div>
+<div class="inv-sec-b">
+<div class="pay-methods">
+<div class="pay-method active" onclick="selPayM(this,'manual')">
+<div class="pm-icon">✍️</div>
+<div class="pm-title">تسديد يدوي</div>
+<div class="pm-desc">تسجيل المبلغ مباشرة - أسهل وأسرع طريقة</div>
+</div>
+<div class="pay-method" onclick="selPayM(this,'cash')">
+<div class="pm-icon">💵</div>
+<div class="pm-title">كاش</div>
+<div class="pm-desc">تسديد نقدي مع إضافة للتحصيل</div>
+</div>
+<div class="pay-method" onclick="selPayM(this,'check')">
+<div class="pm-icon">📝</div>
+<div class="pm-title">شيك</div>
+<div class="pm-desc">إضافة شيك مع تفاصيل البنك</div>
+</div>
+<div class="pay-method" onclick="selPayM(this,'bank')">
+<div class="pm-icon">🏦</div>
+<div class="pm-title">تحويل بنكي</div>
+<div class="pm-desc">تحويل عبر الحساب البنكي</div>
+</div>
+</div>
+</div>
+</div>
+<div class="form-grid">
+<div class="fg"><label>المبلغ <span class="req">*</span></label><input type="number" class="fc" id="payAmt" step="0.01" style="font-size:18px;font-weight:700"></div>
+<div class="fg"><label>تاريخ التسديد</label><input type="date" class="fc" id="payDate"></div>
+<div class="fg" style="grid-column:span 2"><label>ملاحظات</label><input class="fc" id="payNote" placeholder="ملاحظات اختيارية..."></div>
+</div>
+<div id="payChkFields" style="display:none;margin-top:16px;padding:18px;background:linear-gradient(135deg,#fffbeb,#fef3c7);border-radius:12px;border:2px solid #f59e0b">
+<div style="font-weight:700;margin-bottom:14px;color:#92400e;font-size:14px">📝 بيانات الشيك</div>
+<div class="form-grid">
+<div class="fg"><label>رقم الشيك <span class="req">*</span></label><input class="fc" id="payChkNo"></div>
+<div class="fg"><label>البنك <span class="req">*</span></label><input class="fc" id="payChkBank"></div>
+<div class="fg"><label>تاريخ الاستحقاق</label><input type="date" class="fc" id="payChkDue"></div>
+</div>
+</div>
+<div id="payManualHint" style="margin-top:18px;padding:16px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-radius:12px;border:2px solid #10b981;display:flex;align-items:center;gap:12px">
+<span style="font-size:28px">✍️</span>
+<div style="color:#065f46;font-size:13px"><strong>التسديد اليدوي:</strong> أسرع طريقة لتسجيل التسديد - فقط أدخل المبلغ واضغط تأكيد. مناسب لما العميل يسدد جزء من المبلغ أو تحتاج تعدل الحساب بسرعة.</div>
+</div>
+</div>
+<div class="modal-f">
+<button class="btn btn-outline" onclick="cm('mPay')">إلغاء</button>
+<button class="btn btn-green" onclick="confirmPay()" style="padding:12px 28px;font-size:15px">💰 تأكيد التسديد</button>
+</div>
+</div>
+</div>
+
+<script>
+// ===================================
+// 🔥 FIREBASE CONFIG
+// ===================================
+let fbRef = null;
+let D = {cl:[],sp:[],it:[],wh:[],si:[],pi:[],chi:[],csh:[],cho:[],exp:[],c:{i:0,cl:0,sp:0,wh:0,cs:0,ex:0}};
+let isOnline = false;
+let saveTm = null;
+
+// ===================================
+// 🔊 نظام الصوت
+// ===================================
+let audioCtx = null;
+function playSound(type) {
+    try {
+        if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        if (type === 'success') {
+            [[880, 0, 0.12], [1320, 0.13, 0.2]].forEach(n => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = n[0];
+                gain.gain.setValueAtTime(0.0001, now + n[1]);
+                gain.gain.exponentialRampToValueAtTime(0.35, now + n[1] + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + n[1] + n[2]);
+                osc.connect(gain).connect(audioCtx.destination);
+                osc.start(now + n[1]);
+                osc.stop(now + n[1] + n[2]);
+            });
+        }
+    } catch(e) { console.log('Sound error:', e); }
+}
+
+// ===================================
+// 📢 تنبيه التسديد (Toast)
+// ===================================
+function payToast(title, msg) {
+    const c = $('toastC');
+    const t = document.createElement('div');
+    t.className = 'toast2 pay';
+    t.innerHTML = `<div class="t2-icon">✅</div><div class="t2-text"><div class="t2-title">${title}</div><div class="t2-body">${msg}</div></div>`;
+    c.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(-100%)'; setTimeout(() => t.remove(), 400); }, 5000);
+}
+
+function initFB() {
+  const stat = $('loadStatus');
+  try {
+    stat.textContent = '🔗 جاري الاتصال بـ Firebase...';
+    
+    firebase.initializeApp({
+      apiKey: "AIzaSyAgnpw94khOVnUqJDTnf-pOwXFLss8IxFg",
+      authDomain: "xsteel-dff34.firebaseapp.com",
+      databaseURL: "https://xsteel-dff34-default-rtdb.firebaseio.com",
+      projectId: "xsteel-dff34",
+      storageBucket: "xsteel-dff34.firebasestorage.app",
+      messagingSenderId: "155994273819",
+      appId: "1:155994273819:web:9f5c058f813cd8627d60be"
+    });
+
+    const db = firebase.database();
+    fbRef = db.ref('data');
+    
+    stat.textContent = '📡 جاري تحميل البيانات...';
+
+    db.ref('.info/connected').on('value', s => {
+      isOnline = s.val() === true;
+      syncUI();
+    });
+
+    fbRef.on('value', snap => {
+      const v = snap.val();
+      if (v) {
+        D = v;
+        if(!D.cl)D.cl=[];if(!D.sp)D.sp=[];if(!D.it)D.it=[];if(!D.wh)D.wh=[];
+        if(!D.si)D.si=[];if(!D.pi)D.pi=[];if(!D.chi)D.chi=[];if(!D.csh)D.csh=[];
+        if(!D.cho)D.cho=[];if(!D.exp)D.exp=[];if(!D.c)D.c={i:0,cl:0,sp:0,wh:0,cs:0,ex:0};
+        localStorage.setItem('xsb', JSON.stringify(D));
+      }
+      render();
+      hideLd();
+    }, err => {
+      console.error('FB Error:', err);
+      stat.textContent = '⚠️ خطأ في الاتصال - تحميل البيانات المحلية...';
+      loadLocal();
+      setTimeout(hideLd, 1000);
+    });
+
+  } catch(e) {
+    console.error('Init Error:', e);
+    stat.textContent = '⚠️ فشل الاتصال - وضع محلي';
+    loadLocal();
+    setTimeout(hideLd, 1000);
+  }
+}
+
+function loadLocal() {
+  try { const b = localStorage.getItem('xsb'); if(b) D = JSON.parse(b); } catch(e) {}
+  if(!D.cl)D.cl=[];if(!D.sp)D.sp=[];if(!D.it)D.it=[];if(!D.wh)D.wh=[];
+  if(!D.si)D.si=[];if(!D.pi)D.pi=[];if(!D.chi)D.chi=[];if(!D.csh)D.csh=[];
+  if(!D.cho)D.cho=[];if(!D.exp)D.exp=[];if(!D.c)D.c={i:0,cl:0,sp:0,wh:0,cs:0,ex:0};
+  render();
+}
+
+function sv() {
+  localStorage.setItem('xsb', JSON.stringify(D));
+  syncUI('saving');
+  clearTimeout(saveTm);
+  saveTm = setTimeout(() => {
+    if (fbRef) {
+      fbRef.set(D).then(() => syncUI('online')).catch(e => {
+        console.error('Save err:', e);
+        syncUI('offline');
+        toast('⚠️ حفظ محلي فقط','t-err');
+      });
+    } else syncUI('local');
+  }, 500);
+}
+
+function syncUI(s) {
+  const b=$('syncB'),t=$('syncT');
+  if(s==='saving'){b.className='sync-badge saving';t.textContent='جاري الحفظ...';return}
+  if(s==='online'||isOnline){b.className='sync-badge online';t.textContent='متصل ومزامن ✅';return}
+  if(s==='offline'){b.className='sync-badge offline';t.textContent='غير متصل ❌';return}
+  b.className='sync-badge local';t.textContent='محلي';
+}
+
+function hideLd(){$('loadOv').classList.add('hide')}
+
+// ===================================
+// UTILS
+// ===================================
+function $(id){return document.getElementById(id)}
+function V(id,v){$(id).value=v}
+function G(id){return $(id).value.trim()}
+function P(n,l){return String(n).padStart(l,'0')}
+function F(n){return parseFloat(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function Dt(d){return d?new Date(d).toLocaleDateString('ar-EG'):'—'}
+function om(id){$(id).classList.add('show')}
+function cm(id){$(id).classList.remove('show')}
+function toast(m,t='t-info'){const c=$('toastC'),e=document.createElement('div');e.className='toast '+t;e.innerHTML=`<span>${t==='t-ok'?'✅':t==='t-err'?'❌':'ℹ️'}</span><span>${m}</span>`;c.appendChild(e);setTimeout(()=>e.remove(),3000)}
+function go(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));$('p-'+id).classList.add('active');if(btn)btn.classList.add('active')}
+function stab(id,btn){const pr=btn.closest('.page');pr.querySelectorAll('.scontent').forEach(c=>c.classList.remove('active'));pr.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));$('sc-'+id).classList.add('active');btn.classList.add('active')}
+function clk(){const n=new Date();$('cTime').textContent=n.toLocaleTimeString('ar-EG');$('cDate').textContent=n.toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}
+clk();setInterval(clk,1000);
+let cU=1;function togUser(){cU=cU===1?2:1;$('uAv').textContent=cU;$('uNm').textContent='مستخدم '+cU}
+
+// ===================================
+// COLLECTION HELPERS
+// ===================================
+function gIC(no){let t=0;D.chi.filter(c=>c.inv===no&&c.st==='تم التحصيل').forEach(c=>t+=c.am);D.csh.filter(c=>c.inv===no).forEach(c=>t+=c.am);return t}
+function gCC(id){let t=0;D.chi.filter(c=>c.cl===id&&c.st==='تم التحصيل').forEach(c=>t+=c.am);D.csh.filter(c=>c.cl===id).forEach(c=>t+=c.am);return t}
+function gIS(inv){const c=gIC(inv.no);if(c>=inv.gt)return{s:'مسدد ✅',c:'b-green',v:c,full:true};if(c>0)return{s:'جزئي ⏳',c:'b-amber',v:c,full:false};return{s:'غير مسدد ❌',c:'b-red',v:0,full:false}}
+// للمشتريات
+function gPC(no){let t=0;D.cho.filter(c=>c.inv===no&&c.st==='تم الصرف').forEach(c=>t+=c.am);return t}
+function gPS(inv){const c=gPC(inv.no)||0;if(c>=inv.gt)return{s:'مسدد ✅',c:'b-green',v:c,full:true};if(c>0)return{s:'جزئي ⏳',c:'b-amber',v:c,full:false};return{s:'غير مسدد ❌',c:'b-red',v:0,full:false}}
+
+// POPULATE
+function pCl(){['sc','cic','csc','stCl'].forEach(id=>{const s=$(id);if(!s)return;const v=s.value;s.innerHTML='<option value="">اختر</option>'+D.cl.map(c=>`<option value="${c.id}">${c.nm}</option>`).join('');s.value=v})}
+function pSp(){const s=$('ps');if(!s)return;const v=s.value;s.innerHTML='<option value="">اختر</option>'+D.sp.map(x=>`<option value="${x.id}">${x.nm}</option>`).join('');s.value=v}
+function pIt(){['sli','pli'].forEach(id=>{const s=$(id);if(!s)return;s.innerHTML='<option value="">اختر</option>'+D.it.map(i=>`<option value="${i.id}">${i.id} - ${i.nm} (${i.un})</option>`).join('')})}
+function pSI(){['cii','csi'].forEach(id=>{const s=$(id);if(!s)return;s.innerHTML='<option value="">بدون ربط</option>'+D.si.map(i=>`<option value="${i.no}">#${i.no} - ${i.cn} (${F(i.gt)})</option>`).join('')})}
+
+// ===================================
+// CLIENTS
+// ===================================
+function openCL(){V('cNm','');V('cPh','');V('cAd','');om('mCL')}
+function svCL(){const nm=G('cNm');if(!nm)return toast('أدخل الاسم','t-err');D.c.cl++;D.cl.push({id:'CL-'+P(D.c.cl,4),nm,ph:G('cPh'),ad:G('cAd')});sv();cm('mCL');toast('تم ✅','t-ok')}
+function dCL(id){if(!confirm('حذف؟'))return;D.cl=D.cl.filter(x=>x.id!==id);sv()}
+
+// SUPPLIERS
+function openSP(){V('spN','');V('spP','');V('spA','');om('mSP')}
+function svSP(){const nm=G('spN');if(!nm)return toast('أدخل الاسم','t-err');D.c.sp++;D.sp.push({id:'SP-'+P(D.c.sp,4),nm,ph:G('spP'),ad:G('spA')});sv();cm('mSP');toast('تم ✅','t-ok')}
+function dSP(id){if(!confirm('حذف؟'))return;D.sp=D.sp.filter(x=>x.id!==id);sv()}
+
+// ITEMS
+function openIt(){V('iNm','');$('iCt').value='';$('iUn').value='';$('iCd').textContent='اختر الفئة';om('mIt')}
+function gCd(){const ct=$('iCt').value;if(!ct){$('iCd').textContent='اختر الفئة';return}const ex=D.it.filter(i=>i.ct===ct).length;$('iCd').textContent=ct+'-'+P(ex+1,4)}
+function svIt(){const nm=G('iNm'),ct=$('iCt').value,un=$('iUn').value;if(!nm||!ct||!un)return toast('أكمل','t-err');const cd=$('iCd').textContent;if(D.it.find(i=>i.id===cd))return toast('موجود','t-err');D.it.push({id:cd,nm,ct,un});sv();cm('mIt');toast('تم ✅','t-ok')}
+function dIt(id){if(!confirm('حذف؟'))return;D.it=D.it.filter(x=>x.id!==id);sv()}
+
+// WAREHOUSES
+function openWH(){V('wNm','');V('wLc','');om('mWH')}
+function svWH(){const nm=G('wNm');if(!nm)return toast('أدخل الاسم','t-err');D.c.wh++;D.wh.push({id:'WH-'+P(D.c.wh,4),nm,loc:G('wLc')});sv();cm('mWH');toast('تم ✅','t-ok')}
+function dWH(id){if(!confirm('حذف؟'))return;D.wh=D.wh.filter(x=>x.id!==id);sv()}
+
+// ===================================
+// SALES INVOICES
+// ===================================
+let sL=[],_es=null;
+function openSI(no){pCl();pIt();sL=[];_es=null;if(no){const i=D.si.find(x=>x.no===no);if(i){_es=no;V('sn',i.no);V('sd',i.dt);$('sc').value=i.cl;V('sdp',i.dp);V('svp',i.vp);sL=[...(i.ln||[])];$('mSIT').textContent='✏️ تعديل'}}else{V('sn','');V('sd',new Date().toISOString().split('T')[0]);$('sc').value='';V('sdp',0);V('svp',14);$('mSIT').textContent='➕ فاتورة مبيعات'}rSL();calcS();om('mSI')}
+function addSL(){const it=$('sli').value,q=parseFloat($('slq').value)||0,p=parseFloat($('slp').value)||0;if(!it||q<=0||p<=0)return toast('أكمل','t-err');const i=D.it.find(x=>x.id===it);sL.push({it,nm:i?i.nm:it,q,p,t:q*p});$('sli').value='';V('slq','');V('slp','');V('slt','');rSL();calcS()}
+function rmSL(i){sL.splice(i,1);rSL();calcS()}
+function rSL(){const tb=$('slT');if(!sL.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--slate-400);padding:12px">لا توجد بنود</td></tr>';$('slS').textContent='0.00';return}let t=0;tb.innerHTML=sL.map((l,i)=>{t+=l.t;return`<tr><td>${i+1}</td><td>${l.nm}</td><td class="amt amt-blue">${F(l.q)}</td><td class="amt amt-purple">${F(l.p)}</td><td class="amt amt-green">${F(l.t)}</td><td><button class="btn btn-sm btn-red" onclick="rmSL(${i})">✕</button></td></tr>`}).join('');$('slS').textContent=F(t)}
+function calcS(){const b=sL.reduce((s,l)=>s+l.t,0);const dp=parseFloat($('sdp').value)||0,vp=parseFloat($('svp').value)||0;const da=b*dp/100,ad=b-da,va=b*vp/100,gt=ad+va;V('sb',b.toFixed(2));V('sda',da.toFixed(2));V('sad',ad.toFixed(2));V('sva',va.toFixed(2));$('sgt').textContent=F(gt)+' جنيه'}
+function saveSI(){const no=G('sn'),dt=$('sd').value,cl=$('sc').value;if(!no||!dt||!cl)return toast('أكمل','t-err');if(!sL.length)return toast('أضف بند','t-err');if(!_es&&D.si.find(i=>i.no===no))return toast('رقم موجود','t-err');const b=sL.reduce((s,l)=>s+l.t,0);const dp=parseFloat($('sdp').value)||0,vp=parseFloat($('svp').value)||0;const da=b*dp/100,ad=b-da,va=b*vp/100,gt=ad+va;const c=D.cl.find(x=>x.id===cl);const inv={no,dt,cl,cn:c?c.nm:'',ln:[...sL],bs:b,dp,da,ad,vp,va,gt};if(_es){const idx=D.si.findIndex(i=>i.no===_es);if(idx>=0)D.si[idx]=inv}else D.si.push(inv);sv();cm('mSI');toast('تم حفظ الفاتورة ✅','t-ok')}
+function dSI(no){if(!confirm('حذف؟'))return;D.si=D.si.filter(i=>i.no!==no);sv()}
+
+// PURCHASE INVOICES
+let pL=[],_ep=null;
+function openPI(no){pSp();pIt();pL=[];_ep=null;if(no){const i=D.pi.find(x=>x.no===no);if(i){_ep=no;V('pn',i.no);V('pd',i.dt);$('ps').value=i.sp;V('pdp',i.dp);V('pvp',i.vp);pL=[...(i.ln||[])];$('mPIT').textContent='✏️ تعديل'}}else{V('pn','');V('pd',new Date().toISOString().split('T')[0]);$('ps').value='';V('pdp',0);V('pvp',14);$('mPIT').textContent='➕ فاتورة شراء'}rPL();calcP();om('mPI')}
+function addPL(){const it=$('pli').value,q=parseFloat($('plq').value)||0,p=parseFloat($('plp').value)||0;if(!it||q<=0||p<=0)return toast('أكمل','t-err');const i=D.it.find(x=>x.id===it);pL.push({it,nm:i?i.nm:it,q,p,t:q*p});$('pli').value='';V('plq','');V('plp','');V('plt','');rPL();calcP()}
+function rmPL(i){pL.splice(i,1);rPL();calcP()}
+function rPL(){const tb=$('plT');if(!pL.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--slate-400);padding:12px">لا توجد</td></tr>';$('plS').textContent='0.00';return}let t=0;tb.innerHTML=pL.map((l,i)=>{t+=l.t;return`<tr><td>${i+1}</td><td>${l.nm}</td><td class="amt amt-blue">${F(l.q)}</td><td class="amt amt-purple">${F(l.p)}</td><td class="amt amt-green">${F(l.t)}</td><td><button class="btn btn-sm btn-red" onclick="rmPL(${i})">✕</button></td></tr>`}).join('');$('plS').textContent=F(t)}
+function calcP(){const b=pL.reduce((s,l)=>s+l.t,0);const dp=parseFloat($('pdp').value)||0,vp=parseFloat($('pvp').value)||0;const da=b*dp/100,ad=b-da,va=b*vp/100,gt=ad+va;V('pb',b.toFixed(2));V('pda',da.toFixed(2));V('pad',ad.toFixed(2));V('pva',va.toFixed(2));$('pgt').textContent=F(gt)+' جنيه'}
+function savePI(){const no=G('pn'),dt=$('pd').value,sp=$('ps').value;if(!no||!dt||!sp)return toast('أكمل','t-err');if(!pL.length)return toast('أضف بند','t-err');if(!_ep&&D.pi.find(i=>i.no===no))return toast('رقم موجود','t-err');const b=pL.reduce((s,l)=>s+l.t,0);const dp=parseFloat($('pdp').value)||0,vp=parseFloat($('pvp').value)||0;const da=b*dp/100,ad=b-da,va=b*vp/100,gt=ad+va;const s=D.sp.find(x=>x.id===sp);const inv={no,dt,sp,sn:s?s.nm:'',ln:[...pL],bs:b,dp,da,ad,vp,va,gt};if(_ep){const idx=D.pi.findIndex(i=>i.no===_ep);if(idx>=0)D.pi[idx]=inv}else D.pi.push(inv);sv();cm('mPI');toast('تم ✅','t-ok')}
+function dPI(no){if(!confirm('حذف؟'))return;D.pi=D.pi.filter(i=>i.no!==no);sv()}
+
+// ===================================
+// 💰 نظام التسديد اليدوي الجديد
+// ===================================
+let payInv = null;
+let payType = 'sale'; // sale أو purchase
+let payMethod = 'manual';
+
+function openPay(no, type) {
+    payType = type || 'sale';
+    const inv = payType === 'sale' ? D.si.find(x => x.no === no) : D.pi.find(x => x.no === no);
+    if (!inv) return toast('الفاتورة غير موجودة', 't-err');
+    
+    payInv = inv;
+    payMethod = 'manual';
+    
+    const collected = payType === 'sale' ? gIC(no) : gPC(no);
+    const remaining = inv.gt - collected;
+    
+    $('payInvNo').textContent = '#' + no;
+    V('payTotal', F(inv.gt));
+    V('payPaid', F(collected));
+    V('payRemain', F(remaining));
+    V('payAmt', remaining.toFixed(2));
+    V('payDate', new Date().toISOString().split('T')[0]);
+    V('payNote', '');
+    V('payChkNo', '');
+    V('payChkBank', '');
+    V('payChkDue', new Date().toISOString().split('T')[0]);
+    
+    // Reset selection
+    document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('active'));
+    document.querySelector('.pay-method').classList.add('active');
+    $('payChkFields').style.display = 'none';
+    $('payManualHint').style.display = 'flex';
+    
+    om('mPay');
+}
+
+function selPayM(el, method) {
+    document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('active'));
+    el.classList.add('active');
+    payMethod = method;
+    
+    $('payChkFields').style.display = method === 'check' ? 'block' : 'none';
+    $('payManualHint').style.display = method === 'manual' ? 'flex' : 'none';
+}
+
+function confirmPay() {
+    if (!payInv) return;
+    
+    const amt = parseFloat($('payAmt').value) || 0;
+    if (amt <= 0) return toast('أدخل مبلغ صحيح', 't-err');
+    
+    const dt = $('payDate').value || new Date().toISOString().split('T')[0];
+    const note = G('payNote');
+    
+    // Validate check fields
+    if (payMethod === 'check') {
+        if (!G('payChkNo') || !G('payChkBank')) {
+            return toast('أدخل بيانات الشيك كاملة', 't-err');
+        }
+    }
+    
+    const personName = payType === 'sale' ? payInv.cn : payInv.sn;
+    const personId = payType === 'sale' ? payInv.cl : payInv.sp;
+    
+    // Add to collections based on method
+    if (payType === 'sale') {
+        if (payMethod === 'check') {
+            D.chi.push({
+                id: 'CI' + Date.now(),
+                no: G('payChkNo'),
+                cl: personId,
+                cn: personName,
+                inv: payInv.no,
+                am: amt,
+                dd: G('payChkDue'),
+                st: 'تم التحصيل',
+                note: note,
+                method: 'check'
+            });
+        } else {
+            D.c.cs = (D.c.cs || 0) + 1;
+            D.csh.push({
+                id: 'CS' + P(D.c.cs, 4),
+                cl: personId,
+                cn: personName,
+                inv: payInv.no,
+                am: amt,
+                dt: dt,
+                note: note,
+                method: payMethod
+            });
+        }
+    } else {
+        // Purchase - add to outgoing checks with supplier link
+        D.cho.push({
+            id: 'CO' + Date.now(),
+            no: payMethod === 'check' ? G('payChkNo') : 'PAY-' + Date.now(),
+            to: personName,
+            sp: personId, // رابط المورد
+            inv: payInv.no,
+            am: amt,
+            dd: payMethod === 'check' ? G('payChkDue') : dt,
+            st: 'تم الصرف',
+            note: note,
+            method: payMethod
+        });
+    }
+    
+    sv();
+    cm('mPay');
+    
+    // Check if fully paid
+    const newCollected = payType === 'sale' ? gIC(payInv.no) : gPC(payInv.no);
+    const fullyPaid = newCollected >= payInv.gt;
+    
+    // Play sound and show toast
+    playSound('success');
+    
+    const methodNames = { manual: 'تسديد يدوي', cash: 'كاش', check: 'شيك', bank: 'تحويل بنكي' };
+    const title = fullyPaid ? '✅ تم تسديد الفاتورة بالكامل!' : '✅ تم تسجيل الدفعة بنجاح';
+    const msg = (payType === 'sale' ? 'العميل' : 'المورد') + ' "' + personName + '" سدد ' + F(amt) + ' ج.م' + (fullyPaid ? ' - الفاتورة مدفوعة بالكامل ✓' : '');
+    
+    payToast(title, msg);
+    payInv = null;
+}
+
+// COLLECTIONS
+function openCI(){pCl();pSI();V('cin','');$('cic').value='';$('cii').value='';V('cia','');V('cid','');$('cis').value='تحت التحصيل';om('mCI')}
+function svCI(){const no=G('cin'),cl=$('cic').value,am=parseFloat($('cia').value)||0;if(!no||!cl||am<=0)return toast('أكمل','t-err');const c=D.cl.find(x=>x.id===cl);D.chi.push({id:'CI'+Date.now(),no,cl,cn:c?c.nm:'',inv:$('cii').value||'',am,dd:$('cid').value,st:$('cis').value});sv();cm('mCI');toast('تم ✅','t-ok')}
+function dCI(id){if(!confirm('حذف؟'))return;D.chi=D.chi.filter(c=>c.id!==id);sv()}
+function tCI(id){const c=D.chi.find(x=>x.id===id);if(c){c.st=c.st==='تم التحصيل'?'تحت التحصيل':'تم التحصيل';sv();toast(c.st,'t-ok')}}
+
+function openCS(){pCl();pSI();$('csc').value='';$('csi').value='';V('csa','');V('csd',new Date().toISOString().split('T')[0]);om('mCS')}
+function svCS(){const cl=$('csc').value,am=parseFloat($('csa').value)||0;if(!cl||am<=0)return toast('أكمل','t-err');D.c.cs=(D.c.cs||0)+1;const c=D.cl.find(x=>x.id===cl);D.csh.push({id:'CS'+P(D.c.cs,4),cl,cn:c?c.nm:'',inv:$('csi').value||'',am,dt:$('csd').value});sv();cm('mCS');toast('تم ✅','t-ok')}
+function dCS(id){if(!confirm('حذف؟'))return;D.csh=D.csh.filter(c=>c.id!==id);sv()}
+
+function openCO(){pSp();V('con','');V('cot','');V('coa','');V('cod','');$('cos').value='لم يصرف';om('mCO')}
+function svCO(){const no=G('con'),to=G('cot'),am=parseFloat($('coa').value)||0;if(!no||!to||am<=0)return toast('أكمل','t-err');
+// Find supplier ID if name matches
+const spMatch=D.sp.find(s=>s.nm===to);
+D.cho.push({id:'CO'+Date.now(),no,to,sp:spMatch?spMatch.id:'',am,dd:$('cod').value,st:$('cos').value});sv();cm('mCO');toast('تم ✅','t-ok')}
+function dCO(id){if(!confirm('حذف؟'))return;D.cho=D.cho.filter(c=>c.id!==id);sv()}
+function tCO(id){const c=D.cho.find(x=>x.id===id);if(c){c.st=c.st==='تم الصرف'?'لم يصرف':'تم الصرف';sv()}}
+
+// EXPENSES
+function openEX(){$('ext').value='';V('exa','');V('exd',new Date().toISOString().split('T')[0]);V('exs','');om('mEX')}
+function svEX(){const tp=$('ext').value,am=parseFloat($('exa').value)||0;if(!tp||am<=0)return toast('أكمل','t-err');D.c.ex=(D.c.ex||0)+1;D.exp.push({id:'EX'+P(D.c.ex,4),tp,am,dt:$('exd').value,ds:G('exs')});sv();cm('mEX');toast('تم ✅','t-ok')}
+function dEX(id){if(!confirm('حذف؟'))return;D.exp=D.exp.filter(e=>e.id!==id);sv()}
+
+// EXPORT
+function expCSV(t){const d=t==='s'?D.si:D.pi;if(!d.length)return toast('لا توجد','t-err');let csv='\uFEFF رقم,تاريخ,'+(t==='s'?'عميل':'مورد')+',أساسي,خصم,بعد الخصم,ق.م,شامل\n';d.forEach(i=>csv+=`"${i.no}","${i.dt}","${t==='s'?i.cn:i.sn}","${i.bs}","${i.da}","${i.ad}","${i.va}","${i.gt}"\n`);const b=new Blob([csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(t==='s'?'مبيعات':'مشتريات')+'.csv';a.click();toast('تم ✅','t-ok')}
+
+// STATEMENT - كشف حساب العملاء
+function genSt(){const cl=$('stCl').value;const ct=$('stBody');if(!cl){ct.innerHTML='<div class="empty" style="padding:30px"><h4>اختر عميل</h4></div>';return}
+let r=[];D.si.filter(i=>i.cl===cl).forEach(i=>{const s=gIS(i);r.push({d:i.dt,t:'فاتورة #'+i.no,db:i.gt,cr:0,is:s.s,ic:s.c})});
+D.chi.filter(c=>c.cl===cl&&c.st==='تم التحصيل').forEach(c=>r.push({d:c.dd,t:'شيك #'+c.no+(c.inv?' (ف.'+c.inv+')':''),db:0,cr:c.am}));
+D.csh.filter(c=>c.cl===cl).forEach(c=>r.push({d:c.dt,t:'كاش #'+c.id+(c.inv?' (ف.'+c.inv+')':''),db:0,cr:c.am}));
+r.sort((a,b)=>new Date(a.d)-new Date(b.d));let bl=0;
+const ow=D.si.filter(i=>i.cl===cl).reduce((s,i)=>s+i.gt,0);const co=gCC(cl);const ap=ow>0&&co>=ow;
+const clData=D.cl.find(x=>x.id===cl);
+let h=`<div style="padding:16px;background:linear-gradient(to left,#eff6ff,#fff);border-bottom:2px solid #3b82f6;margin-bottom:0"><h4 style="color:#1e40af;margin:0">📋 كشف حساب: ${clData?clData.nm:'عميل'}</h4></div><div class="tw" style="border-top:0;border-radius:0 0 12px 12px"><table><thead class="th-purple"><tr><th>تاريخ</th><th>بيان</th><th>مدين</th><th>دائن</th><th>رصيد</th><th>حالة</th></tr></thead><tbody>`;
+if(!r.length)h+='<tr><td colspan="6" class="empty">لا توجد حركات</td></tr>';
+else r.forEach(x=>{bl+=x.db-x.cr;h+=`<tr><td>${Dt(x.d)}</td><td>${x.t}</td><td class="amt amt-red">${x.db?F(x.db):'—'}</td><td class="amt amt-green">${x.cr?F(x.cr):'—'}</td><td class="amt ${bl>0?'amt-red':'amt-green'}" style="font-size:15px;font-weight:900">${F(bl)}</td><td>${x.is?'<span class="badge '+x.ic+'"><span class="dot"></span>'+x.is+'</span>':'—'}</td></tr>`});
+h+=`</tbody><tfoot><tr><td colspan="4" style="font-size:15px">الرصيد النهائي</td><td class="amt ${bl>0?'amt-red':'amt-green'}" style="font-size:18px">${F(bl)}</td><td>${ap?'<span class="badge b-green" style="font-size:13px;padding:5px 16px">✅ مسدد بالكامل</span>':'<span class="badge b-red" style="font-size:13px;padding:5px 16px">❌ مستحق</span>'}</td></tr></tfoot></table></div>`;
+ct.innerHTML=h}
+
+// STATEMENT - كشف حساب الموردين
+function pSpSt(){const s=$('stSp');if(!s)return;s.innerHTML='<option value="">اختر مورد</option>'+D.sp.map(x=>`<option value="${x.id}">${x.nm}</option>`).join('')}
+function gSC(id){let t=0;D.cho.filter(c=>c.sp===id&&c.st==='تم الصرف').forEach(c=>t+=c.am);return t}
+function genSpSt(){const sp=$('stSp').value;const ct=$('stSpBody');if(!sp){ct.innerHTML='<div class="empty" style="padding:30px"><h4>اختر مورد</h4></div>';return}
+let r=[];
+// فواتير الشراء من المورد
+D.pi.filter(i=>i.sp===sp).forEach(i=>{const s=gPS(i);r.push({d:i.dt,t:'فاتورة شراء #'+i.no,db:i.gt,cr:0,is:s.s,ic:s.c})});
+// المدفوعات للمورد
+D.cho.filter(c=>c.sp===sp&&c.st==='تم الصرف').forEach(c=>r.push({d:c.dd,t:'دفعة #'+c.no+(c.inv?' (ف.'+c.inv+')':''),db:0,cr:c.am}));
+r.sort((a,b)=>new Date(a.d)-new Date(b.d));let bl=0;
+const ow=D.pi.filter(i=>i.sp===sp).reduce((s,i)=>s+i.gt,0);
+const pd=D.cho.filter(c=>c.sp===sp&&c.st==='تم الصرف').reduce((s,c)=>s+c.am,0);
+const ap=ow>0&&pd>=ow;
+const spData=D.sp.find(x=>x.id===sp);
+let h=`<div style="padding:16px;background:linear-gradient(to left,#ecfdf5,#fff);border-bottom:2px solid #10b981;margin-bottom:0"><h4 style="color:#065f46;margin:0">📋 كشف حساب: ${spData?spData.nm:'مورد'}</h4></div><div class="tw" style="border-top:0;border-radius:0 0 12px 12px"><table><thead class="th-green"><tr><th>تاريخ</th><th>بيان</th><th>مدين (مستحق)</th><th>دائن (مدفوع)</th><th>رصيد</th><th>حالة</th></tr></thead><tbody>`;
+if(!r.length)h+='<tr><td colspan="6" class="empty">لا توجد حركات</td></tr>';
+else r.forEach(x=>{bl+=x.db-x.cr;h+=`<tr><td>${Dt(x.d)}</td><td>${x.t}</td><td class="amt amt-red">${x.db?F(x.db):'—'}</td><td class="amt amt-green">${x.cr?F(x.cr):'—'}</td><td class="amt ${bl>0?'amt-red':'amt-green'}" style="font-size:15px;font-weight:900">${F(bl)}</td><td>${x.is?'<span class="badge '+x.ic+'"><span class="dot"></span>'+x.is+'</span>':'—'}</td></tr>`});
+h+=`</tbody><tfoot><tr><td colspan="4" style="font-size:15px">الرصيد النهائي</td><td class="amt ${bl>0?'amt-red':'amt-green'}" style="font-size:18px">${F(bl)}</td><td>${ap?'<span class="badge b-green" style="font-size:13px;padding:5px 16px">✅ مسدد بالكامل</span>':'<span class="badge b-red" style="font-size:13px;padding:5px 16px">❌ مستحق له</span>'}</td></tr></tfoot></table></div>`;
+ct.innerHTML=h}
+
+// PRINT
+function prI(no,t){const i=t==='s'?D.si.find(x=>x.no===no):D.pi.find(x=>x.no===no);if(!i)return;const s=t==='s'?gIS(i):null;const ln=(i.ln||[]).map((l,j)=>`<tr><td>${j+1}</td><td>${l.nm}</td><td>${F(l.q)}</td><td>${F(l.p)}</td><td>${F(l.t)}</td></tr>`).join('');const w=window.open('','_blank');w.document.write(`<html dir=rtl><head><meta charset=UTF-8><style>body{font-family:Cairo,Arial,sans-serif;padding:30px}h1{color:#1e1b4b;text-align:center}h2{color:#2563eb;text-align:center;font-size:16px}table{width:100%;border-collapse:collapse;margin:15px 0}th{background:#1e1b4b;color:#fff;padding:8px 12px;text-align:right;font-size:12px}td{padding:8px 12px;border-bottom:1px solid #e2e8f0}.gr{background:#1e1b4b;color:#fff;font-size:16px}.st{text-align:center;padding:10px;border-radius:8px;font-weight:700;margin:10px 0}</style></head><body><h1>X STEEL - اكس ستيل</h1><h2>${t==='s'?'فاتورة مبيعات':'فاتورة شراء'}</h2>${s?`<div class="st" style="background:${s.c==='b-green'?'#d1fae5':'#ffe4e6'}">${s.s}</div>`:''}<p><b>رقم:</b> ${i.no} | <b>تاريخ:</b> ${Dt(i.dt)} | <b>${t==='s'?'عميل':'مورد'}:</b> ${t==='s'?i.cn:i.sn}</p><table><thead><tr><th>#</th><th>صنف</th><th>كمية</th><th>سعر</th><th>إجمالي</th></tr></thead><tbody>${ln}</tbody></table><table style="width:50%;margin-right:auto"><tr><td>أساسي</td><td>${F(i.bs)}</td></tr><tr><td>خصم(${i.dp}%)</td><td>${F(i.da)}</td></tr><tr><td>بعد الخصم</td><td>${F(i.ad)}</td></tr><tr><td>ق.م(${i.vp}%)</td><td>${F(i.va)}</td></tr><tr class="gr"><td>الشامل</td><td>${F(i.gt)} جنيه</td></tr></table></body></html>`);w.document.close();w.setTimeout(()=>w.print(),500)}
+
+// ===================================
+// RENDER - Updated with payment button and checkmark
+// ===================================
+function render(){
+const ts=D.si.reduce((s,i)=>s+i.gt,0),tp=D.pi.reduce((s,i)=>s+i.gt,0);
+const tc=D.chi.filter(c=>c.st==='تم التحصيل').reduce((s,c)=>s+c.am,0)+D.csh.reduce((s,c)=>s+c.am,0);
+const te=D.exp.reduce((s,e)=>s+e.am,0);
+$('dS').textContent=F(ts);$('dP').textContent=F(tp);$('dC').textContent=F(tc);$('dPr').textContent=F(ts-tp-te);
+
+// Dashboard
+$('dST').innerHTML=D.si.length?D.si.slice(-5).reverse().map(i=>{const s=gIS(i);return`<tr class="${s.full?'paid-row':''}"><td>${i.no}${s.full?'<span class="paid-check">✓</span>':''}</td><td>${i.cn}</td><td class="amt amt-blue">${F(i.gt)}</td><td><span class="badge ${s.full?'badge-paid':s.c}">${s.full?'':s.c!=='b-green'?'<span class="dot"></span>':''}${s.s}</span></td></tr>`}).join(''):'<tr><td colspan="4" class="empty">لا توجد</td></tr>';
+
+$('dIK').innerHTML=D.it.length?D.it.slice(0,5).map(i=>{let pq=0,sq=0;D.pi.forEach(x=>(x.ln||[]).forEach(l=>{if(l.it===i.id)pq+=l.q}));D.si.forEach(x=>(x.ln||[]).forEach(l=>{if(l.it===i.id)sq+=l.q}));const r=pq-sq;return`<tr><td>${i.id}</td><td>${i.nm}</td><td class="amt ${r<0?'amt-red':'amt-green'}" style="font-weight:800">${F(r)}</td><td>${r<0?'<span class="badge b-red">سالب</span>':r===0?'<span class="badge b-amber">صفر</span>':'<span class="badge b-green">متوفر</span>'}</td></tr>`}).join(''):'<tr><td colspan="4" class="empty">لا توجد</td></tr>';
+
+// Sales with payment button and checkmark
+$('siT').innerHTML=D.si.length?D.si.map(i=>{const s=gIS(i);const rm=i.gt-s.v;const rowClass=s.full?'paid-row':'';return`<tr class="${rowClass}"><td><strong>${i.no}</strong>${s.full?'<span class="paid-check">✓</span>':''}</td><td>${Dt(i.dt)}</td><td>${i.cn}</td><td class="amt amt-blue">${F(i.bs)}</td><td class="amt amt-red">${F(i.da)}</td><td class="amt amt-purple">${F(i.ad)}</td><td class="amt" style="color:var(--amber)">${F(i.va)}</td><td class="amt amt-green amt-big">${F(i.gt)}</td><td class="amt" style="color:var(--emerald)">${F(s.v)}</td><td class="amt ${rm<=0?'amt-green':'amt-red'}" style="font-weight:900">${F(rm)}</td><td><span class="badge ${s.full?'badge-paid':s.c}">${s.full?'':s.c!=='b-green'?'<span class="dot"></span>':''}${s.s}</span></td><td><button class="btn btn-sm btn-outline" onclick="openSI('${i.no}')">✏️</button><button class="btn btn-sm btn-outline" onclick="prI('${i.no}','s')">🖨️</button>${!s.full?`<button class="btn btn-sm btn-amber" onclick="openPay('${i.no}','sale')" title="تسديد">💰</button>`:''}<button class="btn btn-sm btn-red" onclick="dSI('${i.no}')">🗑️</button></td></tr>`}).join(''):'<tr><td colspan="12"><div class="empty"><h4>لا توجد</h4></div></td></tr>';
+
+// Purchases with payment button
+$('piT').innerHTML=D.pi.length?D.pi.map(i=>{const s=gPS(i);const rm=i.gt-s.v;const rowClass=s.full?'paid-row':'';return`<tr class="${rowClass}"><td><strong style="color:var(--emerald)">${i.no}</strong>${s.full?'<span class="paid-check">✓</span>':''}</td><td>${Dt(i.dt)}</td><td>${i.sn}</td><td class="amt amt-blue">${F(i.bs)}</td><td class="amt amt-red">${F(i.da)}</td><td class="amt amt-purple">${F(i.ad)}</td><td class="amt" style="color:var(--amber)">${F(i.va)}</td><td class="amt amt-green amt-big">${F(i.gt)}</td><td class="amt" style="color:var(--emerald)">${F(s.v)}</td><td class="amt ${rm<=0?'amt-green':'amt-red'}" style="font-weight:900">${F(rm)}</td><td><span class="badge ${s.full?'badge-paid':s.c}">${s.full?'':s.c!=='b-green'?'<span class="dot"></span>':''}${s.s}</span></td><td><button class="btn btn-sm btn-outline" onclick="openPI('${i.no}')">✏️</button><button class="btn btn-sm btn-outline" onclick="prI('${i.no}','p')">🖨️</button>${!s.full?`<button class="btn btn-sm btn-amber" onclick="openPay('${i.no}','purchase')" title="تسديد">💰</button>`:''}<button class="btn btn-sm btn-red" onclick="dPI('${i.no}')">🗑️</button></td></tr>`}).join(''):'<tr><td colspan="12"><div class="empty"><h4>لا توجد</h4></div></td></tr>';
+
+const cn={STL:'حديد',ALM:'ألمنيوم',CPR:'نحاس',PPE:'مواسير',SHT:'ألواح',OTH:'أخرى'};
+$('itT').innerHTML=D.it.length?D.it.map(i=>`<tr><td><span style="font-family:monospace;font-weight:800;color:var(--secondary);background:var(--secondary-light);padding:2px 8px;border-radius:6px">${i.id}</span></td><td>${i.nm}</td><td><span class="badge b-blue">${cn[i.ct]||i.ct}</span></td><td><span class="badge b-purple">${i.un}</span></td><td><button class="btn btn-sm btn-red" onclick="dIt('${i.id}')">🗑️</button></td></tr>`).join(''):'<tr><td colspan="5"><div class="empty"><h4>لا توجد</h4></div></td></tr>';
+
+$('whT').innerHTML=D.wh.length?D.wh.map(w=>`<tr><td>${w.id}</td><td>${w.nm}</td><td>${w.loc||'—'}</td><td><button class="btn btn-sm btn-red" onclick="dWH('${w.id}')">🗑️</button></td></tr>`).join(''):'<tr><td colspan="4"><div class="empty"><h4>لا توجد</h4></div></td></tr>';
+
+$('skT').innerHTML=D.it.length?D.it.map(i=>{let pq=0,sq=0;D.pi.forEach(x=>(x.ln||[]).forEach(l=>{if(l.it===i.id)pq+=l.q}));D.si.forEach(x=>(x.ln||[]).forEach(l=>{if(l.it===i.id)sq+=l.q}));const r=pq-sq;return`<tr><td>${i.id}</td><td>${i.nm}</td><td><span class="badge b-purple">${i.un}</span></td><td class="amt amt-green" style="font-size:15px">${F(pq)}</td><td class="amt amt-red" style="font-size:15px">${F(sq)}</td><td class="amt ${r<0?'amt-red':'amt-green'}" style="font-size:16px;font-weight:900">${F(r)}</td><td>${r<0?'<span class="badge b-red">⚠️ سالب</span>':r===0?'<span class="badge b-amber">صفر</span>':'<span class="badge b-green">✅</span>'}</td></tr>`}).join(''):'<tr><td colspan="7"><div class="empty"><h4>لا توجد</h4></div></td></tr>';
+
+$('ciT').innerHTML=D.chi.length?D.chi.map(c=>`<tr><td>${c.no}</td><td>${c.cn}</td><td>${c.inv?'<span class="badge b-blue">'+c.inv+'</span>':'—'}</td><td class="amt amt-green">${F(c.am)}</td><td>${Dt(c.dd)}</td><td><span class="badge ${c.st==='تم التحصيل'?'b-green':'b-amber'}" style="cursor:pointer" onclick="tCI('${c.id}')"><span class="dot"></span>${c.st}</span></td><td><button class="btn btn-sm btn-red" onclick="dCI('${c.id}')">🗑️</button></td></tr>`).join(''):'<tr><td colspan="7"><div class="empty"><h4>لا توجد</h4></div></td></tr>';
+
+$('csT').innerHTML=D.csh.length?D.csh.map(c=>`<tr><td>${c.id}</td><td>${c.cn}</td><td>${c.inv?'<span class="badge b-blue">'+c.inv+'</span>':'—'}</td><td class="amt amt-green">${F(c.am)}</td><td>${Dt(c.dt)}</td><td><button class="btn btn-sm btn-red" onclick="dCS('${c.id}')">🗑️</button></td></tr>`).join(''):'<tr><td colspan="6"><div class="empty"><h4>لا توجد</h4></div></td></tr>';
+
+$('coT').innerHTML=D.cho.length?D.cho.map(c=>`<tr><td>${c.no}</td><td>${c.to}</td><td class="amt amt-red">${F(c.am)}</td><td>${Dt(c.dd)}</td><td><span class="badge ${c.st==='تم الصرف'?'b-red':'b-amber'}" style="cursor:pointer" onclick="tCO('${c.id}')"><span class="dot"></span>${c.st}</span></td><td><button class="btn btn-sm btn-red" onclick="dCO('${c.id}')">🗑️</button></td></tr>`).join(''):'<tr><td colspan="6"><div class="empty"><h4>لا توجد</h4></div></td></tr>';
+
+const s1=D.chi.filter(c=>c.st==='تم التحصيل').reduce((s,c)=>s+c.am,0),s2=D.csh.reduce((s,c)=>s+c.am,0),s3=D.cho.filter(c=>c.st==='تم الصرف').reduce((s,c)=>s+c.am,0);
+$('sm1').textContent=F(s1);$('sm2').textContent=F(s2);$('sm3').textContent=F(s3);$('sm4').textContent=F(s1+s2-s3);
+
+$('exT').innerHTML=D.exp.length?D.exp.map(e=>`<tr><td>${e.id}</td><td>${Dt(e.dt)}</td><td><span class="badge b-purple">${e.tp}</span></td><td>${e.ds||'—'}</td><td class="amt amt-red">${F(e.am)}</td><td><button class="btn btn-sm btn-red" onclick="dEX('${e.id}')">🗑️</button></td></tr>`).join(''):'<tr><td colspan="6"><div class="empty"><h4>لا توجد</h4></div></td></tr>';
+
+$('clT').innerHTML=D.cl.length?D.cl.map(c=>{const ow=D.si.filter(i=>i.cl===c.id).reduce((s,i)=>s+i.gt,0);const co=gCC(c.id);const rm=ow-co;const ap=ow>0&&rm<=0;return`<tr class="${ap?'paid-row':''}"><td>${c.id}</td><td style="font-weight:700">${c.nm}${ap?'<span class="paid-check">✓</span>':''}</td><td>${c.ph||'—'}</td><td class="amt amt-blue">${F(ow)}</td><td class="amt amt-green">${F(co)}</td><td class="amt ${rm>0?'amt-red':'amt-green'}" style="font-size:15px;font-weight:900">${F(rm)}</td><td>${ow===0?'<span class="badge b-blue">—</span>':ap?'<span class="badge badge-paid">مسدد ✅</span>':'<span class="badge b-red"><span class="dot"></span>مستحق ❌</span>'}</td><td><button class="btn btn-sm btn-red" onclick="dCL('${c.id}')">🗑️</button></td></tr>`}).join(''):'<tr><td colspan="8"><div class="empty"><h4>لا يوجد</h4></div></td></tr>';
+
+$('spT').innerHTML=D.sp.length?D.sp.map(s=>{
+const ow=D.pi.filter(i=>i.sp===s.id).reduce((sum,i)=>sum+i.gt,0);
+const pd=D.cho.filter(c=>c.sp===s.id&&c.st==='تم الصرف').reduce((sum,c)=>sum+c.am,0);
+const rm=ow-pd;
+const ap=ow>0&&rm<=0;
+return`<tr class="${ap?'paid-row':''}"><td>${s.id}</td><td style="font-weight:700">${s.nm}${ap?'<span class="paid-check">✓</span>':''}</td><td>${s.ph||'—'}</td><td class="amt amt-blue">${F(ow)}</td><td class="amt amt-green">${F(pd)}</td><td class="amt ${rm>0?'amt-red':'amt-green'}" style="font-size:15px;font-weight:900">${F(rm)}</td><td>${ow===0?'<span class="badge b-blue">—</span>':ap?'<span class="badge badge-paid">مسدد ✅</span>':'<span class="badge b-red"><span class="dot"></span>مستحق له ❌</span>'}</td><td><button class="btn btn-sm btn-red" onclick="dSP('${s.id}')">🗑️</button></td></tr>`}).join(''):'<tr><td colspan="8"><div class="empty"><h4>لا يوجد</h4></div></td></tr>';
+
+// Profit
+const gp=ts-tp,np=gp-te;
+$('rpBody').innerHTML=`<div class="sum-grid"><div class="sum-box sb-blue"><div class="sl">مبيعات</div><div class="sv">${F(ts)}</div></div><div class="sum-box sb-green"><div class="sl">مشتريات</div><div class="sv">${F(tp)}</div></div><div class="sum-box sb-purple"><div class="sl">مجمل ربح</div><div class="sv">${F(gp)}</div></div><div class="sum-box sb-red"><div class="sl">مصروفات</div><div class="sv">${F(te)}</div></div></div><div style="margin-top:20px;padding:28px;background:${np>=0?'linear-gradient(135deg,#065f46,#10b981)':'linear-gradient(135deg,#9f1239,#f43f5e)'};border-radius:var(--radius-lg);text-align:center;color:#fff"><div style="font-size:16px;opacity:.9">صافي الأرباح</div><div style="font-size:42px;font-weight:900">${F(np)} جنيه</div></div>`;
+
+pCl();pSp();pIt();pSpSt();
+}
+
+// ===================================
+// INIT
+// ===================================
+window.addEventListener('DOMContentLoaded', () => {
+  initFB();
+  setTimeout(() => {
+    const ov = $('loadOv');
+    if (!ov.classList.contains('hide')) {
+      $('loadStatus').textContent = '⚠️ تأخر الاتصال - تحميل محلي...';
+      loadLocal();
+      setTimeout(hideLd, 500);
+    }
+  }, 8000);
+});
+</script>
+</body>
+</html>
